@@ -119,3 +119,4 @@ fabric.properties
 .idea
 
 secrets/*/.env*
+.DS_Store

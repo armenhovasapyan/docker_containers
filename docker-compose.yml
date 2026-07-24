@@ -1,13 +1,14 @@
 services:
   postgres:
-    image: postgres:17-alpine
+    image: postgres:18-alpine
     container_name: postgres
+    restart: unless-stopped
     env_file:
       - secrets/db/.env.pg
     ports:
       - "5432:5432"
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      - postgres_data:/var/lib/postgresql
     healthcheck:
       test: [ "CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}" ]
       interval: 5s
@@ -16,11 +17,25 @@ services:
       start_period: 15s
     networks:
       - docker_containers
+  
+  mysql:
+    image: mysql:latest
+    container_name: mysql
+    restart: unless-stopped
+    env_file:
+      - secrets/db/.env.mysql
+    ports:
+      - "3306:3306"
+    command: mysqld --innodb-buffer-pool-size=1024M
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - docker_containers
 
   mongo:
     image: mongo
     container_name: mongo
-    restart: always
+    restart: unless-stopped
     ports:
       - "27017:27017"
     env_file:
@@ -33,6 +48,7 @@ services:
   rabbitmq:
     image: rabbitmq:3.8.9-management-alpine
     container_name: rabbitmq
+    restart: unless-stopped
     ports:
       - "5672:5672"   # AMQP
       - "15672:15672" # Management UI
@@ -49,6 +65,7 @@ services:
   redis:
     image: redis:7-alpine
     container_name: redis
+    restart: unless-stopped
     ports:
       - "6379:6379"
     volumes:
@@ -58,9 +75,11 @@ services:
 
 volumes:
   postgres_data:
+  mysql_data:
   redis_data:
   mongodb_data:
 
 networks:
   docker_containers:
     driver: bridge
+    name: docker_containers
